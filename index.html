@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Dasbor Pelanggan Non-Aktif</title>
+<meta name="claude:search" content="Dasbor web untuk mengelola data pelanggan internet yang non-aktif atau diisolir. Bisa mencari dan memfilter berdasarkan wilayah, status pelanggan, status dismantle perangkat, dan keterangan, serta menambah atau mengubah data lewat pop-up. Tampilan modern seperti dasbor admin ISP atau CRM.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#ffffff;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--brand:#2563eb;--brand2:#7c3aed;--soft:#f8fafc;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:20px}
+.hero{background:linear-gradient(120deg,#1e3a8a,#2563eb 45%,#7c3aed);color:#fff;border-radius:22px;padding:26px 28px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;box-shadow:0 10px 30px rgba(37,99,235,.25)}
+.hero h1{margin:0;font-size:26px;letter-spacing:-.3px}.hero p{margin:4px 0 0;opacity:.85}
+.btn{border:0;border-radius:12px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer;transition:.15s}
+.btn.main{background:#fff;color:#1e3a8a}.btn.main:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.btn.pri{background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff}
+.btn.ghost{background:var(--soft);color:var(--text);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0}
+.stat{box-shadow:0 2px 10px rgba(15,23,42,.06);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;position:relative;overflow:hidden}
+.stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
+.stat small{color:var(--muted);font-weight:600}.stat b{display:block;font-size:30px;line-height:1.2}
+.panel{box-shadow:0 2px 10px rgba(15,23,42,.06);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:16px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.filters input,.filters select,.fld input,.fld select,.fld textarea{background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;min-width:0}
+.filters input{flex:1 1 220px}.filters select{flex:1 1 150px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{border:1px solid var(--line);background:var(--soft);color:var(--text);padding:7px 14px;border-radius:99px;cursor:pointer;font:inherit;font-weight:600}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.tw{overflow-x:auto;border-radius:16px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th{background:var(--soft);text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:12px 14px}
+td{padding:12px 14px;border-top:1px solid var(--line);vertical-align:middle}
+tr.sudah td{background:rgba(34,197,94,.07)}
+.nm{font-weight:700}.sub{color:var(--muted);font-size:13px}
+.pill{display:inline-block;padding:4px 12px;border-radius:99px;font-size:12.5px;font-weight:700;border:0;font-family:inherit;white-space:nowrap}
+.p-non{background:#fee2e2;color:#b91c1c}.p-iso{background:#fef3c7;color:#b45309}
+.p-sud{background:#dcfce7;color:#15803d;cursor:pointer}.p-bel{background:#ede9fe;color:#6d28d9;cursor:pointer}
+.p-perm{background:#7f1d1d;color:#fff}.p-sem{background:#dbeafe;color:#1d4ed8}
+.wil{background:var(--soft);border:1px solid var(--line);padding:3px 10px;border-radius:8px;font-size:13px;font-weight:600}
+.act button{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:6px 9px;cursor:pointer;font-size:14px;color:var(--text);text-decoration:none}
+.act a{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:6px 9px;font-size:14px;text-decoration:none}
+.act .del.sure{background:#dc2626;color:#fff;border-color:#dc2626}
+.empty{text-align:center;color:var(--muted);padding:40px}
+.ov{position:fixed;inset:0;background:rgba(2,6,23,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.ov.show{display:flex}
+.modal{background:var(--card);color:var(--text);border-radius:22px;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:22px;box-shadow:0 30px 60px rgba(0,0,0,.4)}
+.modal h2{margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid .full{grid-column:1/-1}
+.fld label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%}
+.foot{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(30px);background:#0f172a;color:#fff;padding:11px 20px;border-radius:12px;opacity:0;transition:.25s;z-index:30}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.hero h1{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div><h1>📡 Dasbor Pelanggan Non-Aktif</h1><p>Pantau pelanggan off, isolir, dan progres penarikan perangkat per wilayah.</p></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span id="sync" style="opacity:.9;font-weight:600">○ Mode lokal</span><button class="btn main" id="gh">⚙️ GitHub</button><button class="btn main" id="add">＋ Tambah Pelanggan</button></div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="panel">
+    <div class="filters">
+      <input id="q" type="search" placeholder="🔍 Cari nama, no. WA, atau alamat...">
+      <select id="fw"></select>
+      <select id="fd"><option value="">Semua perangkat</option><option>Sudah Dismantle</option><option>Belum Dismantle</option></select>
+      <select id="fk"><option value="">Semua keterangan</option><option>OFF Permanent</option><option>OFF Sementara</option><option value="-">Tanpa keterangan</option></select>
+      <button class="btn ghost" id="reset">Reset</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="panel">
+    <div class="sub" id="info" style="margin-bottom:10px"></div>
+    <div class="tw"><table>
+      <thead><tr><th>No</th><th>Pelanggan</th><th>Status</th><th>Wilayah</th><th>Alamat</th><th>Perangkat</th><th>Keterangan</th><th>Aksi</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<div class="ov" id="ov"><div class="modal">
+  <h2 id="mt">Tambah Pelanggan</h2>
+  <div class="grid">
+    <div class="fld full"><label>Nama Pelanggan *</label><input id="f_nama" placeholder="Nama lengkap"></div>
+    <div class="fld"><label>Status Pelanggan</label><select id="f_status"><option>Non-Aktif</option><option>Isolir</option></select></div>
+    <div class="fld"><label>No. WhatsApp</label><input id="f_wa" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
+    <div class="fld"><label>Wilayah / Coverage *</label><input id="f_wil" list="wl" placeholder="Pilih atau ketik wilayah baru"><datalist id="wl"></datalist></div>
+    <div class="fld"><label>Status Perangkat</label><select id="f_dev"><option>Belum Dismantle</option><option>Sudah Dismantle</option></select></div>
+    <div class="fld full"><label>Alamat</label><textarea id="f_alamat" rows="2" placeholder="Alamat lengkap"></textarea></div>
+    <div class="fld full"><label>Keterangan</label><select id="f_ket"><option value="">-</option><option>OFF Permanent</option><option>OFF Sementara</option></select></div>
+  </div>
+  <div class="foot"><button class="btn ghost" id="cancel">Batal</button><button class="btn pri" id="save">Simpan</button></div>
+</div></div>
+<div class="ov" id="ov2"><div class="modal">
+  <h2>Sambungkan ke GitHub</h2>
+  <p class="sub" style="margin-top:0">Data disimpan sebagai file JSON di repo <b>privat</b> milikmu. Token hanya tersimpan di browser ini.</p>
+  <div class="grid">
+    <div class="fld"><label>Username / Owner</label><input id="g_o" placeholder="usernamekamu"></div>
+    <div class="fld"><label>Nama Repo (privat)</label><input id="g_r" placeholder="data-pelanggan"></div>
+    <div class="fld full"><label>Lokasi file data</label><input id="g_p" placeholder="data/pelanggan.json"></div>
+    <div class="fld full"><label>Personal Access Token</label><input id="g_t" type="password" placeholder="github_pat_..."></div>
+  </div>
+  <div class="foot"><button class="btn ghost" id="g_off">Putuskan</button><button class="btn ghost" id="g_cancel">Batal</button><button class="btn pri" id="g_save">Simpan &amp; Tes</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var KEY="pelanggan-nonaktif-v1";
+var seed=[
+{n:"Budi Santoso",s:"Non-Aktif",wa:"6281234567801",w:"Tampeyan",a:"Kp. Tampeyan RT 02",d:"Belum Dismantle",k:"OFF Permanent"},
+{n:"Siti Rahmawati",s:"Isolir",wa:"6285612345602",w:"Kaduembe",a:"Kp. Kaduembe RT 01",d:"Belum Dismantle",k:"OFF Sementara"},
+{n:"Andi Pratama",s:"Non-Aktif",wa:"6282198765403",w:"Bantar Wangi",a:"Bantar Wangi, Mancak",d:"Sudah Dismantle",k:"OFF Permanent"},
+{n:"Dewi Lestari",s:"Isolir",wa:"6287711223304",w:"Pacira",a:"Kp. Pacira RT 03",d:"Belum Dismantle",k:""},
+{n:"Rudi Hartono",s:"Non-Aktif",wa:"6281355667705",w:"Tampeyan",a:"Tampeyan, Desa Ciwarna",d:"Sudah Dismantle",k:"OFF Permanent"},
+{n:"Nur Aini",s:"Isolir",wa:"6285899001106",w:"Kaduembe",a:"Kp. Kaduembe RT 04",d:"Belum Dismantle",k:"OFF Sementara"},
+{n:"Hendra Wijaya",s:"Non-Aktif",wa:"6282233445507",w:"Sangiang",a:"Kp. Sangiang, Desa Sangiang",d:"Belum Dismantle",k:""}
+];
+var data=load()||seed.map(function(x){x.id=uid();return x});
+var F={q:"",s:"",w:"",d:"",k:""},editId=null,$=function(i){return document.getElementById(i)};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function load(){try{var r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
+var CK="gh-cfg",cfg=(function(){try{return JSON.parse(localStorage.getItem(CK))}catch(e){return null}})(),sha=null,tmr=null;
+function setSync(t){$("sync").textContent=t}
+function api(m,body){var u="https://api.github.com/repos/"+cfg.o+"/"+cfg.r+"/contents/"+cfg.p.split("/").map(encodeURIComponent).join("/");
+ return fetch(u,{method:m,headers:{"Authorization":"Bearer "+cfg.t,"Accept":"application/vnd.github+json"},body:body?JSON.stringify(body):undefined})}
+function enc(s){return btoa(unescape(encodeURIComponent(s)))}
+function dec(s){return decodeURIComponent(escape(atob(s.replace(/\n/g,""))))}
+function pull(){if(!cfg)return Promise.resolve();setSync("⟳ Memuat dari GitHub...");
+ return api("GET").then(function(r){
+  if(r.status===404){sha=null;return push()}
+  if(!r.ok)throw new Error(r.status);
+  return r.json().then(function(j){sha=j.sha;var d=JSON.parse(dec(j.content));if(Array.isArray(d)){data=d;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}setSync("● Tersambung GitHub");render()})
+ }).catch(function(e){setSync("⚠ Gagal sambung GitHub ("+e.message+")")})}
+function push(retry){setSync("⟳ Menyimpan ke GitHub...");
+ var b={message:"Update data pelanggan "+new Date().toISOString(),content:enc(JSON.stringify(data,null,1))};if(sha)b.sha=sha;
+ return api("PUT",b).then(function(r){
+  if((r.status===409||r.status===422)&&!retry){return api("GET").then(function(g){return g.json()}).then(function(j){sha=j.sha;return push(true)})}
+  if(!r.ok)throw new Error(r.status);
+  return r.json().then(function(j){sha=j.content.sha;setSync("● Tersimpan di GitHub")})
+ }).catch(function(e){setSync("⚠ Gagal simpan ("+e.message+")")})}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
+ if(cfg){clearTimeout(tmr);tmr=setTimeout(push,800)}}
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function waNum(v){var d=String(v||"").replace(/\D/g,"");if(d.indexOf("0")===0)d="62"+d.slice(1);return d}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2200)}
+function wilayah(){var o={};data.forEach(function(x){if(x.w)o[x.w]=1});return Object.keys(o).sort()}
+function filtered(){var q=F.q.toLowerCase();return data.filter(function(x){
+ if(F.s&&x.s!==F.s)return false;if(F.w&&x.w!==F.w)return false;if(F.d&&x.d!==F.d)return false;
+ if(F.k==="-"&&x.k)return false;if(F.k&&F.k!=="-"&&x.k!==F.k)return false;
+ if(q&&(x.n+" "+x.wa+" "+x.a+" "+x.w).toLowerCase().indexOf(q)<0)return false;return true})}
+function stats(){
+ var c=function(f){return data.filter(f).length};
+ var L=[["Total Pelanggan",data.length,"#2563eb"],["Non-Aktif",c(function(x){return x.s==="Non-Aktif"}),"#dc2626"],["Isolir",c(function(x){return x.s==="Isolir"}),"#f59e0b"],["Sudah Dismantle",c(function(x){return x.d==="Sudah Dismantle"}),"#16a34a"],["Belum Dismantle",c(function(x){return x.d==="Belum Dismantle"}),"#7c3aed"]];
+ $("stats").innerHTML=L.map(function(s){return '<div class="stat" style="--c:'+s[2]+'"><small>'+s[0]+'</small><b>'+s[1]+'</b></div>'}).join("")}
+function chips(){
+ var L=[["","Semua Status"],["Non-Aktif","Non-Aktif"],["Isolir","Isolir"]];
+ $("chips").innerHTML=L.map(function(c){return '<button class="chip'+(F.s===c[0]?" on":"")+'" data-s="'+c[0]+'">'+c[1]+'</button>'}).join("");
+ var w=wilayah();$("fw").innerHTML='<option value="">Semua wilayah</option>'+w.map(function(x){return '<option'+(F.w===x?" selected":"")+'>'+esc(x)+'</option>'}).join("");
+ $("wl").innerHTML=w.map(function(x){return '<option value="'+esc(x)+'">'}).join("")}
+function rows(){
+ var L=filtered();$("info").textContent="Menampilkan "+L.length+" dari "+data.length+" pelanggan";
+ if(!L.length){$("rows").innerHTML='<tr><td colspan="8" class="empty">Tidak ada pelanggan yang cocok dengan filter.</td></tr>';return}
+ $("rows").innerHTML=L.map(function(x){var i=data.indexOf(x)+1,wa=waNum(x.wa);
+ return '<tr class="'+(x.d==="Sudah Dismantle"?"sudah":"")+'"><td>'+i+'</td>'+
+ '<td><div class="nm">'+esc(x.n)+'</div><div class="sub">'+esc(x.wa||"-")+'</div></td>'+
+ '<td><span class="pill '+(x.s==="Isolir"?"p-iso":"p-non")+'">'+esc(x.s)+'</span></td>'+
+ '<td><span class="wil">'+esc(x.w||"-")+'</span></td><td>'+esc(x.a||"-")+'</td>'+
+ '<td><button class="pill '+(x.d==="Sudah Dismantle"?"p-sud":"p-bel")+'" data-t="'+x.id+'" title="Klik untuk ganti status">'+(x.d==="Sudah Dismantle"?"✓ ":"")+esc(x.d)+'</button></td>'+
+ '<td>'+(x.k?'<span class="pill '+(x.k==="OFF Permanent"?"p-perm":"p-sem")+'">'+esc(x.k)+'</span>':'<span class="sub">-</span>')+'</td>'+
+ '<td class="act" style="white-space:nowrap">'+(wa?'<a href="https://wa.me/'+wa+'" target="_blank" rel="noopener" title="Chat WhatsApp">💬</a> ':'')+'<button data-e="'+x.id+'" title="Ubah">✏️</button> <button class="del" data-x="'+x.id+'" title="Hapus">🗑️</button></td></tr>'}).join("")}
+function render(){stats();chips();rows()}
+function openM(id){editId=id||null;var x=data.filter(function(d){return d.id===id})[0]||{s:"Non-Aktif",d:"Belum Dismantle",k:""};
+ $("mt").textContent=id?"Ubah Data Pelanggan":"Tambah Pelanggan";
+ $("f_nama").value=x.n||"";$("f_status").value=x.s;$("f_wa").value=x.wa||"";$("f_wil").value=x.w||"";$("f_dev").value=x.d;$("f_alamat").value=x.a||"";$("f_ket").value=x.k||"";
+ $("ov").classList.add("show");setTimeout(function(){$("f_nama").focus()},50)}
+function closeM(){$("ov").classList.remove("show")}
+$("add").onclick=function(){openM()};$("cancel").onclick=closeM;
+$("ov").onclick=function(e){if(e.target===$("ov"))closeM()};
+$("save").onclick=function(){
+ var n=$("f_nama").value.trim(),w=$("f_wil").value.trim();
+ if(!n||!w){toast("Nama dan wilayah wajib diisi");return}
+ var o={n:n,s:$("f_status").value,wa:$("f_wa").value.trim(),w:w,a:$("f_alamat").value.trim(),d:$("f_dev").value,k:$("f_ket").value};
+ if(editId){data.forEach(function(x){if(x.id===editId)for(var k in o)x[k]=o[k]})}else{o.id=uid();data.push(o)}
+ persist();closeM();render();toast(editId?"Data diperbarui":"Pelanggan ditambahkan")};
+$("q").oninput=function(){F.q=this.value;rows()};
+$("fw").onchange=function(){F.w=this.value;rows()};
+$("fd").onchange=function(){F.d=this.value;rows()};
+$("fk").onchange=function(){F.k=this.value;rows()};
+$("reset").onclick=function(){F={q:"",s:"",w:"",d:"",k:""};$("q").value="";$("fd").value="";$("fk").value="";render()};
+$("chips").onclick=function(e){var b=e.target.closest("[data-s]");if(!b)return;F.s=b.getAttribute("data-s");render()};
+$("rows").onclick=function(e){
+ var t=e.target.closest("[data-t]"),ed=e.target.closest("[data-e]"),dl=e.target.closest("[data-x]");
+ if(t){data.forEach(function(x){if(x.id===t.getAttribute("data-t"))x.d=x.d==="Sudah Dismantle"?"Belum Dismantle":"Sudah Dismantle"});persist();render()}
+ else if(ed)openM(ed.getAttribute("data-e"));
+ else if(dl){if(dl.classList.contains("sure")){var id=dl.getAttribute("data-x");data=data.filter(function(x){return x.id!==id});persist();render();toast("Pelanggan dihapus")}
+  else{dl.classList.add("sure");dl.textContent="Yakin?";setTimeout(function(){dl.classList.remove("sure");dl.textContent="🗑️"},2500)}}};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeM()});
+$("gh").onclick=function(){var c=cfg||{};$("g_o").value=c.o||"";$("g_r").value=c.r||"";$("g_p").value=c.p||"data/pelanggan.json";$("g_t").value=c.t||"";$("ov2").classList.add("show")};
+$("g_cancel").onclick=function(){$("ov2").classList.remove("show")};
+$("g_save").onclick=function(){var o=$("g_o").value.trim(),r=$("g_r").value.trim(),p=$("g_p").value.trim(),t=$("g_t").value.trim();
+ if(!o||!r||!p||!t){toast("Lengkapi semua kolom");return}
+ cfg={o:o,r:r,p:p,t:t};try{localStorage.setItem(CK,JSON.stringify(cfg))}catch(e){}
+ $("ov2").classList.remove("show");pull()};
+$("g_off").onclick=function(){cfg=null;try{localStorage.removeItem(CK)}catch(e){}setSync("○ Mode lokal");$("ov2").classList.remove("show");toast("Terputus dari GitHub")};
+render();if(cfg)pull();
+</script>
+</body>
+</html>
